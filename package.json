@@ -1,0 +1,18 @@
+{
+  "name": "tarz",
+  "version": "1.0.0",
+  "description": "Tarz — handcrafted silk thread bangles online store",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --watch --env-file-if-exists=.env server/server.js"
+  },
+  "dependencies": {
+    "compression": "1.8",
+    "express": "^5.3.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

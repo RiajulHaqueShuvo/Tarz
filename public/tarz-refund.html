@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Return & Refund Policy — Tarz</title>
+<meta name="description" content="Exchanges, returns and refunds at Tarz.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tarz">
+<meta property="og:title" content="Return & Refund Policy — Tarz">
+<meta property="og:description" content="Exchanges, returns and refunds at Tarz.">
+<meta property="og:image" content="/images/tarz-ruby-red.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F1EC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tarz.css">
+</head>
+<body data-page="legal">
+
+<div id="site-header"></div>
+
+<div class="wrap">
+  <div class="page-head">
+    <div class="crumbs"><a href="/tarz.html">Home</a><span>/</span>Return & Refund Policy</div>
+    <h1>Return &amp; <em>Refund</em></h1>
+    <p>Last updated: 23 December 2026</p>
+  </div>
+  <article class="legal">
+
+    <h2>Check your parcel</h2>
+    <p>Please open your parcel when it arrives. If anything is damaged, missing or not what you ordered, tell us within <b>48 hours</b> of delivery on WhatsApp or by phone, with a photo or short video.</p>
+    <h2>Size exchange</h2>
+    <p>Not the right size? You can exchange it within <b>7 days</b> of delivery. The bangles must be unworn and in their original Tarz box. You pay the delivery charge for the exchange unless we sent the wrong size.</p>
+    <h2>Damaged or wrong item</h2>
+    <p>If the item arrived damaged or is not what you ordered, we replace it free of charge, or refund you in full if a replacement isn't possible.</p>
+    <h2>What we can't take back</h2>
+    <ul>
+      <li>Items that have been worn, damaged after delivery, or returned without their box.</li>
+      <li>Pre-order or custom-made items, unless they arrive damaged or wrong.</li>
+      <li>Items reported after 7 days.</li>
+    </ul>
+    <h2>Refunds</h2>
+    <p>Refunds are sent to your bKash or Nagad number within <b>7 working days</b> after we receive and check the returned item. Delivery charges are refunded only when the mistake was ours.</p>
+    <h2>Cancelling an order</h2>
+    <p>You can cancel free of charge before your order is shipped. Just call or message us with your order number.</p>
+    <h2>How to start a return</h2>
+    <p>Send us your order number, the reason and a photo on WhatsApp. We'll tell you how to send it back and give you a return number.</p>
+
+    <h2>Contact us</h2>
+    <p><span data-shop="name">Tarz</span> · <span data-shop="address"></span><br>Phone / WhatsApp: <span data-shop="phone"></span> · Email: <span data-shop="email"></span></p>
+  </article>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="/js/tarz.js"></script>
+<script>
+TARZ.ready(() => {
+  const S = TARZ_SETTINGS, tk = TARZ.tk;
+  const set = (k, v) => document.querySelectorAll(`[data-shop="${k}"]`).forEach(e => (e.textContent = v));
+  set("name", S.shopName || "Tarz");
+  set("phone", S.shopPhone || "our WhatsApp number");
+  set("email", S.shopEmail || "our email");
+  set("address", S.shopAddress || "Bangladesh");
+  set("inside", tk(S.shipping.inside)); set("outside", tk(S.shipping.outside)); set("free", tk(S.freeShippingOver));
+});
+</script>
+</body>
+</html>

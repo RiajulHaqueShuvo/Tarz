@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — Tarz</title>
+<meta name="description" content="Handcrafted silk thread bangles by Tarz. Cash on delivery across Bangladesh.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tarz">
+<meta property="og:title" content="Product — Tarz">
+<meta property="og:description" content="Handcrafted silk thread bangles by Tarz. Cash on delivery across Bangladesh.">
+<meta property="og:image" content="/images/tarz-ruby-red.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F1EC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tarz.css">
+</head>
+<body data-page="shop">
+
+<div id="site-header"></div>
+
+<div class="wrap">
+  <div class="crumbs" style="margin:30px 0 26px" id="crumbs"></div>
+
+  <div class="pdp" id="pdp">
+    <div class="gallery">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="main-img" id="mainImg"><img id="mainPic" src="images/tarz-ruby-red.jpg" alt=""></div>
+    </div>
+
+    <div class="pdp__info">
+      <div class="eyebrow" id="pCollection" style="margin-bottom:14px"></div>
+      <h1 id="pName"></h1>
+      <div class="pdp__price" id="pPrice"></div>
+      <div class="rating" id="pRating"></div>
+      <p class="pdp__desc" id="pDesc"></p>
+
+      <div class="opt-label" id="size"><span>Size: <b id="sizeLabel" style="font-weight:500">Select</b></span><a href="#sizeGuide" id="sizeGuideLink">Size guide</a></div>
+      <div class="sizes" id="sizes"></div>
+
+      <div class="stock" id="pStock"></div>
+
+      <div class="opt-label"><span>Quantity</span></div>
+      <div class="buy-row">
+        <div class="stepper"><button id="minus" aria-label="Decrease">−</button><span id="qty">1</span><button id="plus" aria-label="Increase">+</button></div>
+        <button class="btn" id="addBtn">Add to Bag</button>
+        <button class="wish-lg" id="wishBtn" aria-label="Save to wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+      </div>
+      <button class="btn outline block" id="buyNow">Buy it now</button>
+
+      <div class="perks">
+        <div><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span id="perkShip"></span></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span id="perkPay"></span></div>
+        <div><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M3 11h18M8 7V4h8v3"/></svg>Packed in our signature Tarz gift box</div>
+      </div>
+
+      <details class="acc" open><summary>Description</summary><div class="acc__body" id="accDesc"></div></details>
+      <details class="acc"><summary>Details &amp; Care</summary><div class="acc__body"><ul id="accDetails"></ul><br>Keep away from water, perfume and direct sunlight. Store in the Tarz box to keep the silk bright.</div></details>
+      <details class="acc" id="sizeGuide"><summary>Size Guide</summary><div class="acc__body">
+        Measure the widest part of your hand with fingers together.<br><br>
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr style="text-align:left;border-bottom:1px solid var(--line)"><th style="padding:6px 0">Size</th><th>Inner diameter</th><th>Hand width</th></tr>
+          <tr><td style="padding:5px 0">2.2</td><td>5.4 cm</td><td>up to 17 cm</td></tr>
+          <tr><td style="padding:5px 0">2.4</td><td>5.7 cm</td><td>17–18 cm</td></tr>
+          <tr><td style="padding:5px 0">2.6</td><td>6.0 cm</td><td>18–19 cm</td></tr>
+          <tr><td style="padding:5px 0">2.8</td><td>6.4 cm</td><td>19–20 cm</td></tr>
+          <tr><td style="padding:5px 0">2.10</td><td>6.7 cm</td><td>20 cm +</td></tr>
+        </table></div></details>
+      <details class="acc" id="delivery"><summary>Delivery &amp; Returns</summary><div class="acc__body" id="accDelivery"></div></details>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="head"><h2>You may also <em>like</em></h2><a class="link" href="tarz-shop.html">Shop all</a></div>
+    <div class="carousel">
+      <div class="track" id="related"></div>
+      <div class="arrows">
+        <button data-dir="-1" data-track="related" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button data-dir="1" data-track="related" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/tarz.js"></script>
+<script>
+TARZ.ready(() => {
+  const { $, $$, tk, byId, img, url, card, cart, wish, toast, bump, esc, params } = TARZ;
+  const S = TARZ_SETTINGS;
+  const p = byId(params.get("id")) || TARZ_PRODUCTS[0];
+
+  document.title = `${p.name} — Tarz`;
+  $("#crumbs").innerHTML = `<a href="${url("tarz.html")}">Home</a><span>/</span><a href="${url("tarz-shop.html")}">Shop</a><span>/</span><a href="${url("tarz-shop.html?c=" + p.collection)}">${p.collection}</a><span>/</span>${esc(p.name)}`;
+  $("#pCollection").textContent = `${p.collection} Collection`;
+  $("#pName").textContent = p.name;
+  $("#pPrice").innerHTML = tk(p.price) + (p.old ? `<s>${tk(p.old)}</s><span class="save">SAVE ${Math.round((1 - p.price / p.old) * 100)}%</span>` : "");
+  $("#pRating").innerHTML = `<span class="stars">${"★".repeat(Math.round(p.rating))}${"☆".repeat(5 - Math.round(p.rating))}</span>${p.rating.toFixed(1)} · ${p.reviews} reviews`;
+  $("#pDesc").textContent = p.desc;
+  $("#accDesc").textContent = p.desc;
+  $("#accDetails").innerHTML = p.details.map(d => `<li>${esc(d)}</li>`).join("");
+  $("#accDelivery").innerHTML = `Inside Dhaka: ${tk(S.shipping.inside)} · 1–3 days<br>Outside Dhaka: ${tk(S.shipping.outside)} · 3–5 days<br>Free delivery on orders over ${tk(S.freeShippingOver)}.<br><br>Not the right size? Exchange within 7 days of delivery — just keep the bangles unworn and in their box.`;
+  $("#perkPay").textContent = ["Cash on delivery", S.bkashNumber && "bKash", S.nagadNumber && "Nagad"].filter(Boolean).join(" · ");
+  $("#perkShip").textContent = p.price >= S.freeShippingOver ? "Free delivery on this item" : `Free delivery over ${tk(S.freeShippingOver)} · Dhaka ${tk(S.shipping.inside)}, outside ${tk(S.shipping.outside)}`;
+  const etaText = p.eta ? new Date(p.eta + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "";
+  $("#pStock").textContent = p.preorder && p.stock <= 0 ? `Pre-order · ships by ${etaText}` : p.stock < 6 ? `Only ${p.stock} left — order soon` : "In stock · ready to make";
+  $("#pStock").classList.toggle("low", !p.preorder && p.stock < 6);
+
+  // Gallery: the product's own extra photos, or close-up crops of the main photo
+  const photos = [p.img, ...(p.images || [])];
+  const views = photos.length > 1 ? photos.map((src, i) => ["Photo " + (i + 1), "center", 1, src]) : [["Full view", "center", 1], ["Close-up", "center 45%", 1.8], ["Detail", "center 65%", 1.4]];
+  const srcOf = v => (v[3] ? img({ img: v[3] }) : img(p));
+  const mainPic = $("#mainPic");
+  mainPic.src = img(p); mainPic.alt = p.name;
+  $("#thumbs").innerHTML = views.map((v, i) => `<button class="${i ? "" : "on"}" data-v="${i}" aria-label="${v[0]}"><img src="${srcOf(v)}" alt="" style="object-position:${v[1]};transform:scale(${v[2]})"></button>`).join("");
+  let view = 0;
+  const setView = i => { view = i; const v = views[i]; if (mainPic.getAttribute("src") !== srcOf(v)) mainPic.src = srcOf(v); mainPic.style.objectPosition = v[1]; mainPic.style.transform = `scale(${v[2]})`; $$("#thumbs button").forEach((b, j) => b.classList.toggle("on", j === i)); };
+  $("#thumbs").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) setView(Number(b.dataset.v)); });
+  // Hover zoom
+  const box = $("#mainImg");
+  box.addEventListener("mousemove", e => {
+    const r = box.getBoundingClientRect();
+    mainPic.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    mainPic.style.transform = "scale(2)";
+  });
+  box.addEventListener("mouseleave", () => { mainPic.style.transformOrigin = "center"; setView(view); });
+
+  // Size
+  let size = null;
+  $("#sizes").innerHTML = TARZ_SIZES.map(s => `<button data-s="${s}">${s}</button>`).join("");
+  $("#sizes").addEventListener("click", e => {
+    const b = e.target.closest("[data-s]"); if (!b) return;
+    size = b.dataset.s;
+    $$("#sizes button").forEach(x => x.classList.toggle("on", x === b));
+    $("#sizes").classList.remove("err");
+    $("#sizeLabel").textContent = size;
+  });
+
+  // Quantity
+  let qty = 1;
+  const max = TARZ.maxOf(p);
+  const setQty = n => { qty = Math.max(1, Math.min(max, n)); $("#qty").textContent = qty; if (n > max) toast(`Only ${max} available`); };
+  $("#minus").onclick = () => setQty(qty - 1);
+  $("#plus").onclick = () => setQty(qty + 1);
+
+  function addToBag() {
+    if (!size) {
+      $("#sizes").classList.add("err");
+      $("#sizeLabel").textContent = "Please choose a size";
+      $("#size").scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    cart.add(p.id, size, qty); bump();
+    return true;
+  }
+  $("#addBtn").onclick = () => { if (addToBag()) { toast(`Added ${qty} × ${p.name} (size ${size})`); TARZ.openCart(true); } };
+  $("#buyNow").onclick = () => { if (addToBag()) location.href = url("tarz-checkout.html"); };
+
+  // Wishlist
+  const wb = $("#wishBtn");
+  wb.classList.toggle("on", wish.has(p.id));
+  wb.onclick = () => { const on = wish.toggle(p.id); wb.classList.toggle("on", on); toast(on ? "Saved to your wishlist ♥" : "Removed from wishlist"); };
+
+  // Size guide / delivery anchors open their panel
+  const openAcc = h => { const d = document.querySelector(h === "#size" ? "#sizeGuide" : h); if (d && d.tagName === "DETAILS") { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "center" }), 100); } };
+  $("#sizeGuideLink").onclick = e => { e.preventDefault(); openAcc("#sizeGuide"); };
+  if (location.hash) openAcc(location.hash);
+
+  // Related products: same collection first, then the rest
+  const rel = [...TARZ_PRODUCTS.filter(x => x.id !== p.id && x.collection === p.collection), ...TARZ_PRODUCTS.filter(x => x.id !== p.id && x.collection !== p.collection)];
+  $("#related").innerHTML = rel.slice(0, 8).map(card).join("");
+});
+</script>
+</body>
+</html>

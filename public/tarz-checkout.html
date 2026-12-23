@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — Tarz</title>
+<meta name="description" content="Checkout at Tarz: Cash on Delivery, bKash or Nagad, delivery across Bangladesh.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tarz">
+<meta property="og:title" content="Checkout — Tarz">
+<meta property="og:description" content="Checkout at Tarz: Cash on Delivery, bKash or Nagad, delivery across Bangladesh.">
+<meta property="og:image" content="/images/tarz-ruby-red.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F1EC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tarz.css">
+<style>@media print{.site-header,.announce,.site-footer,.no-print{display:none!important}}</style>
+</head>
+<body data-page="checkout">
+
+<div id="site-header"></div>
+
+<div class="wrap" id="view"></div>
+
+<div id="site-footer"></div>
+
+<script src="js/tarz.js"></script>
+<script>
+TARZ.ready(() => {
+  const { $, $$, tk, byId, img, url, esc, cart, store, toast } = TARZ;
+  const S = TARZ_SETTINGS;
+  const DISTRICTS = ["Dhaka","Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dinajpur","Faridpur","Feni","Gaibandha","Gazipur","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokati","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narayanganj","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"];
+  const saved = store.get("tarz-customer", {});
+  let zone = saved.zone || "inside";
+
+  function field(id, label, opts = {}) {
+    const { type = "text", req = true, full = false, ph = "", err = "This field is required", tag = "input" } = opts;
+    const v = esc(saved[id] || "");
+    const input = tag === "textarea" ? `<textarea id="${id}" rows="3" placeholder="${ph}">${v}</textarea>` : `<input id="${id}" type="${type}" placeholder="${ph}" value="${v}" ${req ? "required" : ""}>`;
+    return `<div class="field ${full ? "full" : ""}"><label for="${id}">${label} ${req ? "<i>*</i>" : "<span style='color:var(--muted)'>(optional)</span>"}</label>${input}<span class="err">${err}</span></div>`;
+  }
+
+  function renderSummary() {
+    const items = cart.items();
+    const t = cart.totals(zone);
+    $("#sumBox").innerHTML = `
+      <h3>Your Order</h3>
+      <div class="mini-items">${items.map(it => { const p = byId(it.id); return `<div class="mini"><div class="th"><img src="${img(p)}" alt=""><span>${it.qty}</span></div><div><h4>${esc(p.name)}</h4><small>Size ${it.size}</small></div><div>${tk(p.price * it.qty)}</div></div>`; }).join("")}</div>
+      <form class="coupon" id="couponForm"><input id="couponInput" placeholder="Discount code" value="${t.code || ""}"><button>${t.code ? "Update" : "Apply"}</button></form>
+      <div class="coupon-msg" id="couponMsg"></div>
+      <div class="sum-row"><span>Subtotal</span><span>${tk(t.subtotal)}</span></div>
+      ${t.discount ? `<div class="sum-row disc"><span>Discount (${t.code})</span><span>−${tk(t.discount)}</span></div>` : ""}
+      <div class="sum-row"><span>Delivery (${zone === "inside" ? "Inside Dhaka" : "Outside Dhaka"})</span><span>${t.shipping ? tk(t.shipping) : "Free"}</span></div>
+      <div class="sum-row total"><span>Total</span><span>${tk(t.total)}</span></div>
+      <a href="${url("tarz-cart.html")}" class="link" style="display:inline-block;margin-top:16px">← Edit bag</a>`;
+    $("#couponForm").onsubmit = async e => {
+      e.preventDefault();
+      const r = await cart.applyCoupon($("#couponInput").value);
+      renderSummary();
+      const m = $("#couponMsg"); m.textContent = r.msg; m.className = "coupon-msg " + (r.ok ? "ok" : "bad");
+    };
+    $("#placeBtn").textContent = `Place Order · ${tk(t.total)}`;
+    // Shipping prices on options
+    const free = t.subtotal - t.discount >= S.freeShippingOver;
+    $("#amtInside").textContent = free ? "Free" : tk(S.shipping.inside);
+    $("#amtOutside").textContent = free ? "Free" : tk(S.shipping.outside);
+  }
+
+  function renderForm() {
+    if (!cart.items().length) {
+      $("#view").innerHTML = `<div class="page-head"><h1>Checkout</h1></div><div class="empty-state"><h2>Your bag is <em>empty</em></h2><p>Add a few pieces before checking out.</p><a class="btn" href="${url("tarz-shop.html")}">Shop Bangles <span>→</span></a></div>`;
+      return;
+    }
+    $("#view").innerHTML = `
+      <div class="page-head" style="padding-bottom:40px">
+        <div class="crumbs"><a href="${url("tarz.html")}">Home</a><span>/</span><a href="${url("tarz-cart.html")}">Bag</a><span>/</span>Checkout</div>
+        <h1>Check<em>out</em></h1>
+      </div>
+      <div class="checkout">
+        <form id="orderForm" novalidate>
+          <div class="fieldset"><h2><b>1</b>Contact</h2>
+            <div class="fields">
+              ${field("name", "Full name", { ph: "e.g. Nusrat Jahan" })}
+              ${field("phone", "Mobile number", { type: "tel", ph: "01XXXXXXXXX", err: "Enter a valid Bangladeshi mobile number (01XXXXXXXXX)" })}
+              ${field("email", "Email", { type: "email", req: false, full: true, ph: "For your order receipt", err: "Enter a valid email address" })}
+            </div>
+          </div>
+
+          <div class="fieldset"><h2><b>2</b>Delivery address</h2>
+            <div class="fields">
+              <div class="field"><label for="district">District <i>*</i></label>
+                <select id="district" required><option value="">Select district</option>${DISTRICTS.map(d => `<option ${saved.district === d ? "selected" : ""}>${d}</option>`).join("")}</select>
+                <span class="err">Please choose your district</span></div>
+              ${field("area", "Area / Thana", { ph: "e.g. Dhanmondi" })}
+              ${field("address", "Full address", { full: true, ph: "House, road, block, landmark" })}
+              ${field("note", "Order note", { req: false, full: true, tag: "textarea", ph: "Anything we should know? Gift message, delivery time…" })}
+            </div>
+          </div>
+
+          <div class="fieldset"><h2><b>3</b>Delivery method</h2>
+            <div class="options">
+              <label class="option"><input type="radio" name="zone" value="inside" ${zone === "inside" ? "checked" : ""}><div>Inside Dhaka<small>1–3 working days</small></div><span class="amt" id="amtInside"></span></label>
+              <label class="option"><input type="radio" name="zone" value="outside" ${zone === "outside" ? "checked" : ""}><div>Outside Dhaka<small>3–5 working days, courier delivery</small></div><span class="amt" id="amtOutside"></span></label>
+            </div>
+          </div>
+
+          <div class="fieldset"><h2><b>4</b>Payment</h2>
+            <div class="options">
+              <label class="option"><input type="radio" name="pay" value="cod" checked><div>Cash on Delivery<small>Pay when you receive your order</small></div></label>
+              ${S.bkashNumber ? `<label class="option"><input type="radio" name="pay" value="bkash"><div>bKash<small>Send money, then enter your transaction ID</small></div></label>` : ""}
+              ${S.nagadNumber ? `<label class="option"><input type="radio" name="pay" value="nagad"><div>Nagad<small>Send money, then enter your transaction ID</small></div></label>` : ""}
+            </div>
+            <div class="pay-note" id="payNote">
+              <div id="payText"></div>
+              <div class="field"><label for="trx">Transaction ID <i>*</i></label><input id="trx" placeholder="e.g. 9BX7K2LMQA"><span class="err">Enter the transaction ID from your payment SMS</span></div>
+            </div>
+          </div>
+
+          <label style="display:flex;gap:10px;align-items:flex-start;font-family:var(--sans);font-size:13px;color:#4a4742;margin-bottom:22px;cursor:pointer">
+            <input type="checkbox" id="agree" style="accent-color:var(--ink);margin-top:2px"> I confirm my details are correct and agree to the delivery &amp; exchange policy.
+          </label>
+          <button class="btn block" id="placeBtn" type="submit">Place Order</button>
+          <p class="secure">${TARZ.whatsapp.ready() ? "After placing your order, WhatsApp opens so you can send it to us. " : ""}Your details are only used to deliver your order.</p>
+        </form>
+
+        <aside class="summary" id="sumBox"></aside>
+      </div>`;
+
+    // District sets delivery zone automatically
+    $("#district").addEventListener("change", e => {
+      zone = e.target.value === "Dhaka" ? "inside" : e.target.value ? "outside" : zone;
+      $$("input[name=zone]").forEach(r => r.checked = r.value === zone);
+      renderSummary();
+    });
+    $$("input[name=zone]").forEach(r => r.addEventListener("change", () => { zone = r.value; renderSummary(); }));
+    $$("input[name=pay]").forEach(r => r.addEventListener("change", () => {
+      const m = r.value;
+      $("#payNote").classList.toggle("show", m !== "cod");
+      const num = m === "bkash" ? S.bkashNumber : S.nagadNumber;
+      $("#payText").innerHTML = `Send <b>${tk(cart.totals(zone).total)}</b> using <b>${m === "bkash" ? "bKash" : "Nagad"}</b> “Send Money” to <b>${num}</b>, then enter the transaction ID below.`;
+    }));
+    // Clear error as user types
+    $("#orderForm").addEventListener("input", e => e.target.closest(".field")?.classList.remove("invalid"));
+    $("#orderForm").addEventListener("submit", placeOrder);
+    renderSummary();
+  }
+
+  async function placeOrder(e) {
+    e.preventDefault();
+    const v = id => $("#" + id).value.trim();
+    const bad = [];
+    const check = (id, ok) => { $("#" + id).closest(".field").classList.toggle("invalid", !ok); if (!ok) bad.push(id); };
+    check("name", v("name").length >= 3);
+    const phone = v("phone").replace(/[\s-]/g, "").replace(/^\+?88/, "");
+    check("phone", /^01[3-9]\d{8}$/.test(phone));
+    check("email", !v("email") || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email")));
+    check("district", !!v("district"));
+    check("area", v("area").length >= 2);
+    check("address", v("address").length >= 6);
+    const pay = $("input[name=pay]:checked").value;
+    if (pay !== "cod") check("trx", /^[A-Za-z0-9]{6,30}$/.test(v("trx")));
+    if (bad.length) { $("#" + bad[0]).focus(); toast("Please check the highlighted fields"); return; }
+    if (!$("#agree").checked) { toast("Please tick the confirmation box to place your order"); return; }
+
+    const btn = $("#placeBtn");
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Placing your order…";
+    // Open the WhatsApp tab now (while the click still counts), fill it in once the order is saved
+    const wa = TARZ.whatsapp.ready() ? window.open("", "_blank") : null;
+    try {
+      const order = await TARZ.api("POST", "api/orders", {
+        customer: { name: v("name"), phone, email: v("email"), district: v("district"), area: v("area"), address: v("address"), note: v("note") },
+        zone, payment: pay, trx: pay === "cod" ? "" : v("trx"),
+        coupon: cart.coupon()?.code || "",
+        vid: TARZ.store.get("tarz-vid", ""),
+        items: cart.items().map(({ id, size, qty }) => ({ id, size, qty }))
+      });
+      // Keep a copy so this confirmation page still works after a refresh
+      store.set("tarz-orders", [order, ...store.get("tarz-orders", [])].slice(0, 20));
+      store.set("tarz-customer", { name: order.customer.name, phone, email: order.customer.email, district: order.customer.district, area: order.customer.area, address: order.customer.address, zone });
+      cart.clear();
+      if (wa) { wa.opener = null; wa.location.href = TARZ.whatsapp.link(TARZ.whatsapp.orderText(order)); }
+      history.replaceState(null, "", location.pathname + "?order=" + order.id);
+      renderConfirm(order);
+      scrollTo({ top: 0 });
+    } catch (err) {
+      if (wa) wa.close();
+      btn.disabled = false; btn.textContent = label;
+      toast(err.message);
+      alert(err.message);
+    }
+  }
+
+  function renderConfirm(o) {
+    const payName = { cod: "Cash on Delivery", bkash: "bKash", nagad: "Nagad" }[o.payment];
+    $("#view").innerHTML = `
+      <div class="confirm">
+        <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h1>Thank you, <em>${esc(o.customer.name.split(" ")[0])}</em></h1>
+        <p>Your order <b>${o.id}</b> has been placed. We'll call <b>${esc(o.customer.phone)}</b> to confirm before we start making your bangles.</p>
+        ${TARZ.whatsapp.ready() ? `
+        <div class="wa-step no-print">
+          <h3>Last step: send your order on WhatsApp</h3>
+          WhatsApp should have opened with your order details already written. Just tap <b>Send</b> so we receive it.
+          If it didn't open, use the button below.<br>
+          <a class="btn wa" target="_blank" rel="noopener" href="${TARZ.whatsapp.link(TARZ.whatsapp.orderText(o))}">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+            Send Order on WhatsApp</a>
+        </div>` : ""}
+        <div class="order-box">
+          <div class="meta-grid">
+            <div><b>Order number</b>${o.id}</div>
+            <div><b>Date</b>${new Date(String(o.date).replace(" ", "T") + (String(o.date).includes("Z") ? "" : "Z")).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" })}</div>
+            <div><b>Deliver to</b>${esc(o.customer.address)}, ${esc(o.customer.area)}, ${esc(o.customer.district)}</div>
+            <div><b>Payment</b>${payName}${o.trx ? ` · TrxID ${esc(o.trx)}` : ""}</div>
+          </div>
+          ${o.items.map(i => { const p = byId(i.id); return `<div class="mini"><div class="th"><img src="${img(p)}" alt=""><span>${i.qty}</span></div><div><h4>${esc(i.name)}</h4><small>Size ${i.size}</small></div><div>${tk(i.price * i.qty)}</div></div>`; }).join("")}
+          <div class="sum-row" style="margin-top:12px"><span>Subtotal</span><span>${tk(o.subtotal)}</span></div>
+          ${o.discount ? `<div class="sum-row disc"><span>Discount (${o.code})</span><span>−${tk(o.discount)}</span></div>` : ""}
+          <div class="sum-row"><span>Delivery</span><span>${o.shipping ? tk(o.shipping) : "Free"}</span></div>
+          <div class="sum-row total"><span>${o.payment === "cod" ? "To pay on delivery" : "Total paid"}</span><span>${tk(o.total)}</span></div>
+        </div>
+        <div class="no-print" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="${url("tarz-track.html?id=" + o.id)}" class="btn">Track Order <span>→</span></a>
+          <a href="${url("tarz-shop.html")}" class="btn outline">Continue Shopping</a>
+          <button class="btn outline" onclick="print()">Print Receipt</button>
+        </div>
+      </div>`;
+  }
+
+  // Revisit a confirmation (e.g. after refresh)
+  const oid = TARZ.params.get("order");
+  const existing = oid && store.get("tarz-orders", []).find(o => o.id === oid);
+  if (existing) renderConfirm(existing); else renderForm();
+  document.addEventListener("tarz:cart", () => { if ($("#sumBox")) { if (cart.items().length) renderSummary(); else renderForm(); } });
+});
+</script>
+</body>
+</html>

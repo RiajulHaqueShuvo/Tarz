@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Bag — Tarz</title>
+<meta name="description" content="Your Tarz shopping bag.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tarz">
+<meta property="og:title" content="Your Bag — Tarz">
+<meta property="og:description" content="Your Tarz shopping bag.">
+<meta property="og:image" content="/images/tarz-ruby-red.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3F1EC">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tarz.css">
+</head>
+<body data-page="cart">
+
+<div id="site-header"></div>
+
+<div class="wrap">
+  <div class="page-head">
+    <div class="crumbs"><a href="tarz.html">Home</a><span>/</span>Your Bag</div>
+    <h1>Your <em>Bag</em></h1>
+    <p id="bagSub"></p>
+  </div>
+  <div id="cartView"></div>
+</div>
+
+<section style="padding-top:30px">
+  <div class="wrap">
+    <div class="head"><h2>Complete the <em>look</em></h2><a class="link" href="tarz-shop.html">Shop all</a></div>
+    <div class="carousel">
+      <div class="track" id="suggest"></div>
+      <div class="arrows">
+        <button data-dir="-1" data-track="suggest" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button data-dir="1" data-track="suggest" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+<script src="js/tarz.js"></script>
+<script>
+TARZ.ready(() => {
+  const { $, tk, byId, img, url, esc, cart, card, toast } = TARZ;
+  const S = TARZ_SETTINGS;
+
+  function render() {
+    const items = cart.items();
+    const n = cart.count();
+    $("#bagSub").textContent = n ? `${n} item${n > 1 ? "s" : ""} in your bag` : "";
+    if (!items.length) {
+      $("#cartView").innerHTML = `<div class="empty-state"><h2>Your bag is <em>empty</em></h2><p>Looks like you haven't added anything yet.</p><a class="btn" href="${url("tarz-shop.html")}">Start Shopping <span>→</span></a></div>`;
+    } else {
+      const t = cart.totals();
+      const left = Math.max(0, S.freeShippingOver - (t.subtotal - t.discount));
+      $("#cartView").innerHTML = `
+      <div class="cart-layout">
+        <div>
+          <div class="cart-table">
+            ${items.map((it, idx) => {
+              const p = byId(it.id);
+              return `<div class="cart-row">
+                <a href="${url("tarz-product.html?id=" + p.id)}"><img src="${img(p)}" alt="${esc(p.name)}"></a>
+                <div>
+                  <a href="${url("tarz-product.html?id=" + p.id)}"><h3>${esc(p.name)}</h3></a>
+                  <div class="meta">${p.collection} · ${tk(p.price)} each</div>
+                  <div class="meta" style="margin-top:8px">Size
+                    <select data-size-idx="${idx}" style="border:1px solid var(--line);background:#fff;padding:5px 6px;margin-left:6px;font-family:var(--sans);font-size:12px">
+                      ${TARZ_SIZES.map(s => `<option ${s === it.size ? "selected" : ""}>${s}</option>`).join("")}
+                    </select></div>
+                  <button class="rm" data-rm="${idx}">Remove</button>
+                </div>
+                <div class="qty"><button data-q="-1" data-idx="${idx}" aria-label="Decrease">−</button><span style="min-width:18px;text-align:center">${it.qty}</span><button data-q="1" data-idx="${idx}" aria-label="Increase">+</button></div>
+                <div class="line-total">${tk(p.price * it.qty)}</div>
+              </div>`;
+            }).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:22px;gap:12px;flex-wrap:wrap">
+            <a class="link" href="${url("tarz-shop.html")}">← Continue shopping</a>
+            <button class="link" id="clearCart" style="color:var(--muted)">Empty bag</button>
+          </div>
+        </div>
+
+        <aside class="summary">
+          <h3>Order Summary</h3>
+          <div class="free-bar">${left ? `Add <b>${tk(left)}</b> more for free delivery` : "🎉 You've unlocked free delivery"}<div class="bar"><i style="width:${Math.min(100, ((t.subtotal - t.discount) / S.freeShippingOver) * 100)}%"></i></div></div>
+          <div class="sum-row"><span>Subtotal</span><span>${tk(t.subtotal)}</span></div>
+          ${t.discount ? `<div class="sum-row disc"><span>Discount (${t.code})</span><span>−${tk(t.discount)}</span></div>` : ""}
+          <div class="sum-row"><span>Delivery</span><span>${left ? "Calculated at checkout" : "Free"}</span></div>
+          <form class="coupon" id="couponForm"><input id="couponInput" placeholder="Discount code" value="${t.code || ""}"><button>${t.code ? "Update" : "Apply"}</button></form>
+          <div class="coupon-msg" id="couponMsg"></div>
+          <div class="sum-row total"><span>Total</span><span>${tk(t.subtotal - t.discount)}</span></div>
+          <a href="${url("tarz-checkout.html")}" class="btn block" style="margin-top:18px">Proceed to Checkout <span>→</span></a>
+          <p class="secure">🔒 ${["Cash on delivery", S.bkashNumber && "bKash", S.nagadNumber && "Nagad"].filter(Boolean).join(" · ")}</p>
+        </aside>
+      </div>`;
+
+      $("#couponForm").onsubmit = async e => {
+        e.preventDefault();
+        const r = await cart.applyCoupon($("#couponInput").value);
+        render();
+        const m = $("#couponMsg");
+        m.textContent = r.msg; m.className = "coupon-msg " + (r.ok ? "ok" : "bad");
+      };
+      $("#clearCart").onclick = () => { if (confirm("Remove everything from your bag?")) { cart.clear(); toast("Your bag is now empty"); } };
+    }
+    const inBag = items.map(i => i.id);
+    $("#suggest").innerHTML = TARZ_PRODUCTS.filter(p => !inBag.includes(p.id)).map(card).join("");
+  }
+
+  document.addEventListener("tarz:cart", render);
+  render();
+});
+</script>
+</body>
+</html>

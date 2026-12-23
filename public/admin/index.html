@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Tarz Admin</title>
+  <script>
+    // Theme before first paint: saved choice, else the device setting
+    (function () { var t = localStorage.getItem("tarz-admin-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.documentElement.dataset.theme = t; })();
+  </script>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login" hidden>
+    <form id="loginForm" class="card login__card">
+      <h1>TARZ</h1>
+      <p class="sub">Admin panel · অ্যাডমিন প্যানেল</p>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required />
+      <p id="loginErr" class="err" role="alert"></p>
+      <button class="btn btn--primary" type="submit">Log in</button>
+    </form>
+  </section>
+
+  <!-- App -->
+  <div id="shell" class="shell" hidden>
+    <aside id="side" class="side" aria-label="Main menu">
+      <p class="side__brand">TARZ <small>অ্যাডমিন</small></p>
+      <nav id="nav"></nav>
+      <div class="side__foot">
+        <a class="btn btn--ghost btn--sm" href="/tarz.html" target="_blank" rel="noopener">View store ↗</a>
+        <button type="button" id="logoutBtn" class="btn btn--ghost btn--sm">Log out</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <button id="menuBtn" class="btn btn--ghost menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+        <h1 id="pageTitle" class="top__title"></h1>
+        <span class="spacer"></span>
+        <button type="button" id="newOrderTop" class="btn btn--primary">+ New Order</button>
+        <button type="button" id="themeBtn" class="btn btn--ghost"></button>
+        <span class="who">Admin</span>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <dialog id="dlg" class="dlg"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js"></script>
+  <script src="admin-more.js"></script>
+</body>
+</html>
