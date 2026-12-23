@@ -167,7 +167,7 @@
   function renderChrome() {
     const header = $("#site-header");
     if (header) header.outerHTML = `
-      <div class="announce">Free delivery across Bangladesh on orders over ${tk(S.freeShippingOver)} · Use code TARZ10 for 10% off</div>
+      <div class="announce">Free delivery across Bangladesh on orders over ${tk(S.freeShippingOver)} ${PREVIEW ? "" : "· Use code TARZ10 for 10% off"}</div>
       <header class="site-header ${page !== "home" ? "solid" : ""}" id="header">
         <div class="wrap nav">
           <div class="nav__left">
@@ -351,7 +351,7 @@
   }
   function initNewsletter() {
     const f = $("#newsForm");
-    if (f) f.addEventListener("submit", e => { e.preventDefault(); f.reset(); toast("Welcome to the Tarz Circle ✦ Use code TARZ10 for 10% off"); });
+    if (f) f.addEventListener("submit", e => { e.preventDefault(); f.reset(); toast(PREVIEW ? "Welcome to the Tarz Circle ✦" : "Welcome to the Tarz Circle ✦ Use code TARZ10 for 10% off"); });
   }
 
   /* ---------------- Public API ---------------- */
