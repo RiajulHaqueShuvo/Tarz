@@ -101,3 +101,16 @@ This needs a host that runs Node.js and keeps files on disk (for the database):
   then set the `DATA_DIR` environment variable to that volume's path.
 
 Always use HTTPS in production so the admin login cookie is sent securely.
+
+## Free preview on GitHub Pages
+
+A copy of the website (without the server) can run on GitHub Pages, so anyone can look at the shop
+at `https://riajulhaqueshuvo.github.io/Tarz/`.
+
+- Products come from `preview/tarz-catalog.json`. After you change products or settings in the admin panel,
+  run `npm run export-preview`, then commit and push — the preview updates by itself in about a minute.
+- The bag works. Orders are sent **only by WhatsApp** (once the WhatsApp number is set in Settings and exported);
+  nothing is saved, discount codes and order tracking are off, and there is no admin panel.
+- Search engines are told not to list the preview, so it won't compete with the real store.
+- The real store (orders, admin, stock) still needs Node.js hosting — see "Putting it online".
+- One-time setup on GitHub: repo **Settings → Pages → Source: GitHub Actions**.

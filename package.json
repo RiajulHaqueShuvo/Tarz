@@ -5,7 +5,8 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node --env-file-if-exists=.env server/server.js",
-    "dev": "node --watch --env-file-if-exists=.env server/server.js"
+    "dev": "node --watch --env-file-if-exists=.env server/server.js",
+    "export-preview": "node --env-file-if-exists=.env server/export-preview.js"
   },
   "dependencies": {
     "compression": "1.8",

@@ -446,3 +446,7 @@ section{padding:84px 0}
 .legal ul{padding-left:20px}
 .legal li{margin-bottom:6px}
 .legal a{color:var(--accent);text-decoration:underline}
+
+/* Preview copy on GitHub Pages */
+.preview-bar{background:#2B2A26;color:#F3F1EC;font:500 12px/1.4 Inter,sans-serif;letter-spacing:.04em;text-align:center;padding:8px 12px}
+@media print{.preview-bar{display:none}}

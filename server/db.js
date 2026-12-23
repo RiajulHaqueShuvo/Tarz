@@ -224,6 +224,18 @@ function adminProductOut(r) {
   return { ...productOut(r), stock: r.stock, cost: r.cost_price ?? null, sku: r.sku || "" };   // real stock (negative = pre-orders to make)
 }
 
+// Settings the website may see (no passwords, no private numbers)
+function publicSettings() {
+  const s = getSettings();
+  return {
+    freeShippingOver: s.freeShippingOver,
+    shipping: { inside: s.shippingInside, outside: s.shippingOutside },
+    bkashNumber: s.bkashNumber, nagadNumber: s.nagadNumber, whatsappNumber: s.whatsappNumber,
+    sizes: s.sizes, collections: s.collections, colors: s.colors,
+    shopName: s.shopName, shopPhone: s.shopPhone, shopEmail: s.shopEmail, shopAddress: s.shopAddress, facebookUrl: s.facebookUrl, instagramUrl: s.instagramUrl
+  };
+}
+
 /* ---------------- stock: every change goes through here and is logged ---------------- */
 function adjustStock(productId, change, reason) {
   if (!change) return;
@@ -275,4 +287,4 @@ function seed() {
   db.exec("UPDATE products SET sku = 'TZ-' || printf('%03d', id) WHERE sku IS NULL OR sku = ''");
 }
 
-module.exports = { db, tx, DATA_DIR, UPLOAD_DIR, getSettings, setSetting, getRaw, hashPassword, verifyPassword, productOut, adminProductOut, adjustStock, seed };
+module.exports = { db, tx, DATA_DIR, UPLOAD_DIR, getSettings, setSetting, getRaw, hashPassword, verifyPassword, productOut, adminProductOut, publicSettings, adjustStock, seed };

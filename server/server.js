@@ -7,7 +7,7 @@ const express = require("express");
 const compression = require("compression");
 const fs = require("fs");
 const path = require("path");
-const { db, UPLOAD_DIR, DATA_DIR, getSettings, productOut, seed } = require("./db");
+const { db, UPLOAD_DIR, DATA_DIR, getSettings, productOut, publicSettings, seed } = require("./db");
 const { HttpError, str, normPhone, orderOut, createOrder } = require("./orders");
 const admin = require("./admin");
 const { recordVisit, purgeOld } = require("./visitors");
@@ -56,16 +56,6 @@ function limit(name, max, windowMs) {
   };
 }
 
-function publicSettings() {
-  const s = getSettings();
-  return {
-    freeShippingOver: s.freeShippingOver,
-    shipping: { inside: s.shippingInside, outside: s.shippingOutside },
-    bkashNumber: s.bkashNumber, nagadNumber: s.nagadNumber, whatsappNumber: s.whatsappNumber,
-    sizes: s.sizes, collections: s.collections, colors: s.colors,
-    shopName: s.shopName, shopPhone: s.shopPhone, shopEmail: s.shopEmail, shopAddress: s.shopAddress, facebookUrl: s.facebookUrl, instagramUrl: s.instagramUrl
-  };
-}
 
 /* ==========================================================
    PUBLIC API

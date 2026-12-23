@@ -7,6 +7,7 @@
   const ROOT = document.currentScript.src.replace(/js\/tarz\.js.*$/, "");
   let P = [];   // products, filled from the server
   let S = {};   // store settings, filled from the server
+  let PREVIEW = false;   // true on GitHub Pages: no server, products come from tarz-catalog.json
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const url = path => ROOT + path;
@@ -356,10 +357,50 @@
   /* ---------------- Public API ---------------- */
   /* ---------------- Server API ---------------- */
   async function api(method, path, body) {
+    if (PREVIEW) return previewApi(method, path, body);
     const r = await fetch(url(path), { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || "Something went wrong. Please try again.");
     return data;
+  }
+
+  /* Visitor statistics for the shop owner (Admin -> Visitors). Loaded separately so it can never break the shop. */
+  function loadVisitStats() {
+    try { const v = document.createElement("script"); v.src = ROOT + "js/tarz-visit.js"; v.defer = true; document.head.appendChild(v); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- Preview (no server) ---------------- */
+  // The GitHub Pages copy has no server: the bag works, orders go only by WhatsApp, nothing is saved.
+  function previewApi(method, path, body) {
+    if (path.startsWith("api/coupons")) throw new Error("Discount codes work only on the main Tarz store, not in this preview.");
+    if (path.startsWith("api/orders/track")) throw new Error("Order tracking works only on the main Tarz store, not in this preview.");
+    if (path === "api/orders" && method === "POST") {
+      if (!whatsapp.ready()) throw new Error("This is a preview of the Tarz website, so orders can't be placed here yet.");
+      const items = body.items.map(l => { const p = byId(l.id); if (!p) throw new Error("One of the products is no longer available."); return { id: p.id, name: p.name, img: p.img, price: p.price, size: l.size, qty: l.qty }; });
+      for (const it of items) { const p = byId(it.id); const want = items.filter(x => x.id === it.id).reduce((n, x) => n + x.qty, 0); if (!p.preorder && want > p.stock) throw new Error(`Only ${p.stock} of “${p.name}” left in stock.`); }
+      const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
+      const shipping = subtotal >= S.freeShippingOver ? 0 : S.shipping[body.zone];
+      const d = new Date(Date.now() + 6 * 36e5);
+      const id = "TZ" + d.toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(1000 + Math.random() * 9000));
+      return { id, date: new Date().toISOString(), status: "pending", customer: body.customer, zone: body.zone, payment: body.payment, trx: body.trx || "",
+        code: "", subtotal, discount: 0, shipping, total: subtotal + shipping, items, events: [] };
+    }
+    throw new Error("This isn't available in the preview.");
+  }
+  async function bootData() {
+    try { return await api("GET", "api/bootstrap"); }
+    catch (e) {
+      const r = await fetch(url("tarz-catalog.json")).catch(() => null);
+      if (!r || !r.ok) throw e;
+      PREVIEW = true;
+      return r.json();
+    }
+  }
+  function previewBar() {
+    const b = document.createElement("div");
+    b.className = "preview-bar";
+    b.textContent = whatsapp.ready() ? "Preview website · orders are sent to us on WhatsApp" : "Preview website · ordering opens soon";
+    document.body.prepend(b);
   }
 
   /* ---------------- Boot ---------------- */
@@ -367,10 +408,10 @@
   let booted = false;
   function ready(fn) { booted ? fn() : queue.push(fn); }
 
-  window.TARZ = { ROOT, url, img, tk, byId, maxOf, esc, $, $$, params, store, cart, wish, whatsapp, toast, card, bump, initCarousels, initReveal, openCart, searchProducts, api, ready };
+  window.TARZ = { ROOT, get PREVIEW() { return PREVIEW; }, url, img, tk, byId, maxOf, esc, $, $$, params, store, cart, wish, whatsapp, toast, card, bump, initCarousels, initReveal, openCart, searchProducts, api, ready };
 
   const domReady = new Promise(r => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", r) : r());
-  Promise.all([api("GET", "api/bootstrap"), domReady]).then(([data]) => {
+  Promise.all([bootData(), domReady]).then(([data]) => {
     P = data.products;
     S = data.settings;
     // Globals kept for page scripts
@@ -389,6 +430,8 @@
     renderDrawer();
     initNewsletter();
     renderWhatsAppFab();
+    if (PREVIEW) previewBar();
+    else loadVisitStats();
     booted = true;
     queue.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
     initCarousels();
@@ -403,9 +446,4 @@
       document.body.appendChild(b);
     });
   });
-})();
-
-/* Visitor statistics for the shop owner (Admin -> Visitors). Loaded separately so it can never break the shop. */
-(function () {
-  try { var s = document.createElement("script"); s.src = TARZ.ROOT + "js/tarz-visit.js"; s.defer = true; document.head.appendChild(s); } catch (e) { /* ignore */ }
 })();
